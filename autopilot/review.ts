@@ -51,6 +51,8 @@ ${diff}
 
 Review for: does it do what the ticket asks and nothing else; correctness and edge cases; tests that actually prove the behaviour (not tautologies); the repo's conventions in AGENTS.md; security, secrets and PHI (synthetic data only); anything a reviewer would be surprised to find in a small autopilot PR.
 
+Then try to break it. Take each claim in the plan (or, if it has none, the ticket's outcome) and ask what input would make it false. At every place data comes in (network, storage, env, arguments, URLs), try a wrong type, a typo, a missing value, a request that never answers, and a value that is almost valid. For each test the change adds, ask whether it would still pass if the line it guards were deleted. You can't run commands, so prove a finding by trace: name the input and the file:line that mishandles it. A suspicion you can't trace is a note, not blocking.
+
 Blocking means: wrong behaviour, missing a stated requirement, a security or data problem, a test that doesn't test, or scope well beyond the ticket. Style preferences are notes, not blocking.
 
 Reply in exactly this shape:

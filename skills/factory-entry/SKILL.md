@@ -39,9 +39,13 @@ You're starting a focused work session on a single Linear issue. Load its contex
 
 11. **State model first** *(stateful or frontend changes only).* Prep wrote the current → target model; refine it to the concrete props type and state union with `factory-log state`, so the operator can review the union before approving the plan.
 
-12. **Enter planning mode.** Use the host's planning capability when available. Otherwise, present the implementation plan in chat and stop for explicit approval. Do not start coding before approval.
+12. **Write the claims.** List 3–6 things that must be true once the change ships, each one a statement someone could prove false: "a request that never answers can't block later refreshes", "a mistyped git ref fails the check", not "add timeouts" or "improve the CLI". After each, name how it will be checked: a test (name it), a command, or `human` when only a person can judge it. Include a claim for every promise the PR description or docs will make, such as timing, security or "can't happen". The operator approves the claims with the plan; they are the contract `factory-code-reviewer.md`'s attack pass and `factory-submit.md` check the change against, so the reviewer works from the operator's list, not the builder's.
 
-13. **On approval, write the plan to Linear.** Move the issue to `states.inProgress` if it isn't there yet, run `factory-log plan` and `factory-log now`, then set the agent-state label from the Now block per `factory-log.md`'s Agent state rule: `Needs decision` if **Needs you** still has items, otherwise `Working`. Approving the plan doesn't answer outstanding questions. From then on, keep the Now block current; findings go to the doc as one line each, and operator-owned questions go under **Needs you**. Neither goes into terminal prose or comment threads.
+    **Failure mode.** The builder writes the code, its tests and the PR description from one set of assumptions, so all three agree and none of them tests the assumptions. Claims written before the build, and approved by the operator, are the one input the builder didn't write.
+
+13. **Enter planning mode.** Use the host's planning capability when available. Otherwise, present the implementation plan in chat and stop for explicit approval. Do not start coding before approval.
+
+14. **On approval, write the plan to Linear.** Move the issue to `states.inProgress` if it isn't there yet, run `factory-log plan` and `factory-log now`, then set the agent-state label from the Now block per `factory-log.md`'s Agent state rule: `Needs decision` if **Needs you** still has items, otherwise `Working`. Approving the plan doesn't answer outstanding questions. From then on, keep the Now block current; findings go to the doc as one line each, and operator-owned questions go under **Needs you**. Neither goes into terminal prose or comment threads.
 
 ## Style
 

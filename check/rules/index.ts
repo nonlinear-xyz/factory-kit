@@ -38,6 +38,13 @@ export const UNCOVERED: UncoveredPitfall[] = [
   { id: "no-tests-under-src", severityClass: "high", lang: "ts", skillRef: "factory-testing.md §Tests-before-merge — coverage gates, not test-first dogma" },
   { id: "mock-only-tests-passing-while-prod-fails", severityClass: "medium", lang: "ts", skillRef: "factory-testing.md §Test the boundaries; trust the framework" },
   { id: "snapshot-tests-as-only-coverage", severityClass: "medium", lang: "ts", skillRef: "factory-testing.md §E2E owns user flows; unit owns behavior" },
+  { id: "test-that-cannot-fail", severityClass: "high", lang: "ts", skillRef: "factory-testing.md §A test that can't fail checks nothing" },
+  // Correctness at the seams (attack-pass probes)
+  { id: "outside-input-dropped-silently", severityClass: "medium", lang: "ts", skillRef: "factory-code-reviewer.md §Attack pass" },
+  { id: "mistyped-reference-treated-as-valid", severityClass: "high", lang: "ts", skillRef: "factory-code-reviewer.md §Attack pass" },
+  { id: "request-without-timeout", severityClass: "high", lang: "ts", skillRef: "factory-code-reviewer.md §Attack pass" },
+  { id: "deny-list-exact-word-match", severityClass: "high", lang: "ts", skillRef: "factory-code-reviewer.md §Attack pass" },
+  { id: "hash-without-mixing", severityClass: "medium", lang: "ts", skillRef: "factory-code-reviewer.md §Attack pass" },
   // Frontend
   { id: "two-way-state-db-sync", severityClass: "high", lang: "ts", skillRef: "factory-frontend.md §One direction of truth" },
   { id: "currency-formatting-drift", severityClass: "medium", lang: "ts", skillRef: "factory-frontend.md §Format helpers" },

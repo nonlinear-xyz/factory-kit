@@ -35,6 +35,17 @@ Each entry: one line, pointing at the skill section that owns it.
 - **No tests under `src/`** — `factory-testing.md §Tests-before-merge — coverage gates, not test-first dogma`
 - **Mock-only tests passing while prod fails** — `factory-testing.md §Test the boundaries; trust the framework`
 - **Snapshot tests as the only coverage** — `factory-testing.md §E2E owns user flows; unit owns behavior`
+- **A test that can't fail (stays green with the guarded line deleted)** — `factory-testing.md §A test that can't fail checks nothing`
+
+### Correctness at the seams
+
+Found by `factory-code-reviewer.md §Attack pass`; each is one of its probes.
+
+- **Outside input dropped silently (wrong type or typo ignored with no report)** — `factory-code-reviewer.md §Attack pass`
+- **Mistyped reference treated as valid (a bad git ref or key compares against nothing and passes)** — `factory-code-reviewer.md §Attack pass`
+- **Request with no timeout, so one hang blocks every later attempt** — `factory-code-reviewer.md §Attack pass`
+- **Deny list matched on exact words, so inflected forms pass** — `factory-code-reviewer.md §Attack pass`
+- **Hash without mixing, so similar keys get correlated buckets** — `factory-code-reviewer.md §Attack pass`
 
 ### Frontend
 
@@ -139,6 +150,18 @@ Decision-criteria choices (which auth, which UI lib, which API style) get reliti
 Implies intent without value. New contributors interpret the empty directory as "this is where convention lives" and put unrelated things there.
 
 **Right move:** delete empty stubs. If intent matters, write the placeholder explicitly with `TODO:` so future-you knows what was planned.
+
+### Code, tests and description from one author
+
+The agent that wrote the change also wrote its tests and its PR description. All three come from the same assumptions, so they agree, the suite is green, and none of them tests the assumptions. Senior review then finds the bugs one comment at a time.
+
+**Right move:** the operator writes the claims before the build (`factory-entry.md`), and a separate agent attacks the diff against them before review (`factory-submit.md`).
+
+### Docs that promise what nothing enforces
+
+A PR description or code comment says "changes arrive within 2 minutes", "laptops can't write prod" or "this can't be switched off", and no test or control backs it. The worst case is a guard (an env-var check, a client-side refusal) described as a security control.
+
+**Right move:** treat every timing, security and "can't happen" sentence as a claim with a check, or reword it to what is true ("a guard against mistakes, not a control").
 
 ### Aspirational docs
 
