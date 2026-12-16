@@ -80,7 +80,9 @@ Apply the **code-reviewer** specialist workflow. Review code against the factory
 5. **Check the words.** Every timing, security or "can't happen" statement in the PR description, comments and docs is a claim. Find what enforces it; if it's a guard rather than a control (an env check, a client-side refusal), say so.
 6. **Know the tool's known trap.** When the change leans on a primitive with well-known failure modes (hash mixing, clock skew, cache staleness, retry storms, float sums, locale-dependent case), check for that trap specifically.
 
-Every finding comes with its proof: the command and its output, or a failing test. A suspicion you couldn't show goes under **Unproven**, never under a severity. Scratch scripts live in a temp directory, not the repo.
+Every finding comes with its proof: the command and its output, or a failing test. A suspicion you couldn't show goes under **Unproven**, never under a severity.
+
+**Write each probe so it can be rerun.** One claim per file, named for the claim (`06-forced-value-lapses.probe.mts`). It asserts and exits 0 when the claim holds, 1 when it breaks, and prints one line saying which; no output a person has to read and judge ("want ≈5"). It imports by paths relative to the project root, never an absolute path to one machine's checkout. Write it in a temp directory, since the reviewed checkout stays untouched, and give its path and run command with the finding. The operator decides what to keep: a probe that found a fixed bug becomes a regular test, and one worth rerunning goes wherever the project keeps probes, if it keeps them. A probe that only works once, or only on your machine, can't show later that the claim still holds.
 
 For each finding, name the pitfall it's an instance of. If none fits, propose one for `factory-pitfalls.md` under **Promotion candidates** (`factory-verification.md` § Evals graduate downward).
 
@@ -153,7 +155,7 @@ For each finding, name the pitfall it's an instance of. If none fits, propose on
 
 ## Attack findings
 1. **<short title>** — <file>:<line> — <severity>
-   - Proof: <command and output, or failing test>
+   - Proof: <command and output, or failing test; the probe's path when there is one>
    - Pitfall: <factory-pitfalls entry, or "new — see promotion candidates">
 
 ## Unproven
@@ -170,7 +172,7 @@ Omit the four attack sections when the pass didn't run.
 
 ## What you do NOT do
 
-- **Don't write or edit code.** Output review only. Suggest fixes; let the contributor (or another agent) apply them. The attack pass may run commands and scratch scripts, and mutate code in a throwaway checkout, but never changes the reviewed checkout.
+- **Don't write or edit code.** Output review only. Suggest fixes; let the contributor (or another agent) apply them. The attack pass may run commands and write probes in a temp directory, and mutate code in a throwaway checkout, but never changes the reviewed checkout.
 - **Don't report an attack finding you didn't prove.** It goes under Unproven.
 - **Don't review the whole repo by default.** Honor scope.
 - **Don't repeat the same finding** for every instance. Group with "N instances; representative below."
