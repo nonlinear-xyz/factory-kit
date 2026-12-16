@@ -297,6 +297,45 @@ export default defineConfig({
 
 **Failure mode.** Snapshot tests as the only coverage. Snapshots tell you something changed; they do not tell you whether the change is correct. A repo where 80% of "tests" are snapshots has 80% noise and 20% signal. Right move: snapshots are an occasional supplement, never the primary assertion. Assert behavior; snapshot the rare structural artifact (a generated SQL string, a serialized JSON envelope).
 
+## A test that can't fail checks nothing
+
+**Principle.** A line is tested when breaking it turns a test red, not when a test runs it. Coverage measures the second; mutation testing measures the first. Rules that must hold for every input get a property test, not three examples.
+
+**Why.** Coverage counts lines executed, so a test that calls a function and asserts something loose (or asserts what the code happens to return) raises coverage without checking behaviour. This is the common shape of agent-written tests: the same agent wrote the code and the assertion, so the assertion encodes the code, bugs included. Deleting a line and watching for red is the direct check, and a mutation tool runs it on every line. Property tests cover the other gap: an example test checks the inputs its author thought of, and the bug is in the ones they didn't. The trade-off accepted: mutation runs are slow (minutes, not seconds), so they run on changed files before review, never as a per-commit gate (`factory-verification.md` § Guardrails at the boundary, never the inner loop).
+
+**Recipe — mutation testing on what a PR changed.** [Stryker](https://stryker-mutator.io) for TypeScript. With Vitest (`npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner`):
+
+```sh
+npx stryker run --testRunner vitest --mutate "$(git diff --name-only main...HEAD -- 'src/**/*.ts' ':!**/*.test.ts' | paste -sd, -)"
+```
+
+Any other runner (`node:test`, Bun) works through Stryker's command runner, set in `stryker.config.json` as `{ "testRunner": "command", "commandRunner": { "command": "npm test" } }`; it reruns the whole suite per mutant, so point `--mutate` at a few files. Read the **survived** mutants: each is a change to the code no test noticed. Kill it with a test, or write down why the line doesn't matter. Score thresholds are optional; a list of survivors on the lines a PR touched is the useful output.
+
+Without the tool, the same check by hand takes two minutes: delete or invert the 3–5 lines that matter most, one at a time, and run that file's tests.
+
+**Recipe — property tests for rules over all inputs.** [fast-check](https://fast-check.dev) generates inputs and shrinks a failure to its smallest case:
+
+```ts
+import fc from 'fast-check';
+
+it('a 95/5 split puts about 5% in b', () => {
+  const seeds = fc.sample(fc.stringMatching(/^[0-9a-f]{32}$/), 10_000);
+  const inB = seeds.filter((s) => assignVariant(s, 'exp', ['a', 'b'], { a: 95, b: 5 }) === 'b').length;
+  expect(inB / seeds.length).toBeGreaterThan(0.04);
+  expect(inB / seeds.length).toBeLessThan(0.06);
+});
+
+it('the sanitizer only ever returns registered names', () => {
+  fc.assert(fc.property(fc.dictionary(fc.string(), fc.jsonValue()), (raw) => {
+    for (const name of Object.keys(sanitize(raw, REGISTRY))) expect(REGISTRY).toHaveProperty(name);
+  }));
+});
+```
+
+Good candidates: anything that splits, hashes, parses, sanitizes, round-trips (export → import), or sorts. Use the real input shape (32-hex seeds, not `'user1'`), because a hash that looks fine on short ASCII can be badly skewed on the real thing.
+
+**Failure mode.** A test that can't fail. A feature-flag PR shipped a "minimum gap between refreshes" test that stayed green with the gap check deleted: no test asserted that a second refresh inside the gap was skipped. The check's line was covered all the same. Right move: when you write a test for a guard, delete the guard once and watch the test go red before you commit.
+
 ## Source patterns
 
 duezy (Vitest + Playwright, `__tests__` co-location, `src/lib/test-utils.tsx` with `renderWithProviders` + `createTestQueryClient` + `createMockMutation`/`createMockQuery`, schema↔registry bidirectional coverage with allowlist, tRPC middleware reconstruction for boundary tests, Playwright `unauthenticated` project + `auth.setup.ts` `storageState` reuse, 70/70/60/70 coverage thresholds).
@@ -306,4 +345,5 @@ duezy (Vitest + Playwright, `__tests__` co-location, `src/lib/test-utils.tsx` wi
 - `factory-ci.md` — owns the merge gate that enforces these tests (typecheck, test, build, claude-review)
 - `factory-data-layer.md` — schema patterns the schema↔registry alignment test is built against
 - `factory-api.md` — tRPC procedure patterns the boundary tests assert
-- `factory-pitfalls.md` — cross-skill index entries for "no tests under src/" and "mock-only tests passing while prod fails"
+- `factory-pitfalls.md` — cross-skill index entries for "no tests under src/", "mock-only tests passing while prod fails" and "a test that can't fail"
+- `factory-code-reviewer.md` — the attack pass runs the mutation check on the lines a change touches

@@ -56,7 +56,7 @@ The first thing in the working doc, separated from the sections by a rule. **At 
 One Linear document attached to the issue, titled `<KEY-N> · Working doc`. Create it on the first write of any kind and reuse it from then on. Below the Now block, sections come in this order, each replaced in place:
 
 - `## Prep` and `## Codebase`: written by `factory-prep.md` when the ticket enters Todo or In Progress: the verdict, the assumption check, and a code map pinned to the commit it read.
-- `## Plan`: a short step walkthrough. Mark done steps `✓`. Then **Verify:** and **Not doing:**.
+- `## Plan`: a short step walkthrough. Mark done steps `✓`. Then **Claims:** (one line each, `<claim> → <how it's checked>`, per `factory-entry.md`; mark `✓` once its check passes), **Verify:** and **Not doing:**.
 - `## State model`: `ts` code blocks for the props type and the state union, plus a state → screen table (the recipe in `factory-state-modeling.md`).
 - `## Decisions`: one line each, `- <date> · <question> → <answer>. <why>`, newest first.
 - `## Findings`: one line each, `- <date> · <file:line> <what> → <what it changes>`. Only findings that change the plan. Progress belongs in commits.

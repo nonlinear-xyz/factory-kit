@@ -6,7 +6,8 @@ import { Linear, linearToken } from "../linear.js";
 import { parseVerdict, prepPrompt } from "../prompts.js";
 import { containsSecret, redact, sanitizeForPublish } from "../redact.js";
 import { duplicateProblem } from "../stale.js";
-import { parseReview } from "../review.js";
+import { parseReview, reviewPrompt } from "../review.js";
+import type { RepoConfig, Ticket } from "../types.js";
 import { assertTicketBranch } from "../worktree.js";
 
 describe("config", () => {
@@ -188,5 +189,14 @@ describe("independent review", () => {
 
   it("returns no verdict for an unparseable reply", () => {
     expect(parseReview("looks good to me").verdict).toBeNull();
+  });
+
+  it("asks the reviewer to attack the change and prove findings by trace", () => {
+    const t = { identifier: "NON-1", url: "https://linear.app/x/NON-1" } as Ticket;
+    const cfg = { autopilot: { verifyCmd: "npm test" } } as RepoConfig;
+    const p = reviewPrompt(t, cfg, "Claims: a typo'd ref fails", "diff", ["a.ts"]);
+    expect(p).toContain("try to break it");
+    expect(p).toContain("prove a finding by trace");
+    expect(p).toMatch(/REVIEW: <approve \| changes>\nBLOCKING:/); // reply shape parseReview reads is unchanged
   });
 });

@@ -19,7 +19,7 @@ You were started by `factory-kit autopilot run`, not by a person. Nobody will an
 
 The gate and the review decide. Saying "done" counts for nothing until both pass. If the gate fails, or the reviewer blocks the change, the runner resumes your session once with the failures or findings. A second failure bounces the ticket to the operator.
 
-If you are the reviewer: you did not write this change and should not assume its intent was right. Block on wrong behaviour, missed requirements, security or data problems, tests that don't test, and scope beyond the ticket. Everything else is a note.
+If you are the reviewer: you did not write this change and should not assume its intent was right. Run `factory-code-reviewer.md`'s attack pass against the ticket's outcome and any claims in the plan. You can't run commands here, so prove each finding by trace instead: the input, and the `file:line` that mishandles it. Block on wrong behaviour, missed requirements, security or data problems, tests that don't test, and scope beyond the ticket. Everything else is a note.
 
 ## Rules
 
